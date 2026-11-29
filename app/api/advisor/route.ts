@@ -14,7 +14,7 @@ import { checkRateLimit } from '@/lib/ai/rate-limit';
 // Node.js runtime required for SDK operations
 export const runtime = 'nodejs';
 // maxDuration in seconds (plan limits may apply: Hobby limit is 10s-60s depending on plan)
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const AdvisorPayloadSchema = z.object({
   question: z.string().min(1, 'Question cannot be empty'),
@@ -75,66 +75,66 @@ function buildDeterministicAdvice(payload: AdvisorPayload): string {
   const store = metrics.storeName || 'Shop';
 
   if (language === 'kn') {
-    const lines = [`**${store} - ಇಂದಿನ ವ್ಯಾಪಾರ ಸಲಹೆ:**\n`];
+    const lines = [`**${store} - à²‡à²‚à²¦à²¿à²¨ à²µà³à²¯à²¾à²ªà²¾à²° à²¸à²²à²¹à³†:**\n`];
     if (metrics.lowStock.length > 0) {
-      lines.push('🚨 **ತುರ್ತು ರೀಆರ್ಡರ್ ಅಗತ್ಯವಿರುವ ಸರಕುಗಳು:**');
+      lines.push('ðŸš¨ **à²¤à³à²°à³à²¤à³ à²°à³€à²†à²°à³à²¡à²°à³ à²…à²—à²¤à³à²¯à²µà²¿à²°à³à²µ à²¸à²°à²•à³à²—à²³à³:**');
       for (const item of metrics.lowStock.slice(0, 3)) {
-        lines.push(`• **${item.name}**: ಕೇವಲ ~${item.daysOfStockLeft} ದಿನಗಳ ದಾಸ್ತಾನು ಉಳಿದಿದೆ. ಇಂದೇ **${item.recommendedReorder} ಯೂನಿಟ್** ಆರ್ಡರ್ ಮಾಡಿ.`);
+        lines.push(`â€¢ **${item.name}**: à²•à³‡à²µà²² ~${item.daysOfStockLeft} à²¦à²¿à²¨à²—à²³ à²¦à²¾à²¸à³à²¤à²¾à²¨à³ à²‰à²³à²¿à²¦à²¿à²¦à³†. à²‡à²‚à²¦à³‡ **${item.recommendedReorder} à²¯à³‚à²¨à²¿à²Ÿà³** à²†à²°à³à²¡à²°à³ à²®à²¾à²¡à²¿.`);
       }
     }
     if (metrics.topSellers.length > 0) {
-      lines.push('\n⭐ **ಹೆಚ್ಚು ಮಾರಾಟವಾದ ಸರಕುಗಳು:**');
+      lines.push('\nâ­ **à²¹à³†à²šà³à²šà³ à²®à²¾à²°à²¾à²Ÿà²µà²¾à²¦ à²¸à²°à²•à³à²—à²³à³:**');
       for (const item of metrics.topSellers.slice(0, 3)) {
-        lines.push(`• **${item.name}**: ${item.unitsSold} ಯೂನಿಟ್‌ಗಳು ಮಾರಾಟ (₹${item.revenue.toLocaleString('en-IN')})`);
+        lines.push(`â€¢ **${item.name}**: ${item.unitsSold} à²¯à³‚à²¨à²¿à²Ÿà³â€Œà²—à²³à³ à²®à²¾à²°à²¾à²Ÿ (â‚¹${item.revenue.toLocaleString('en-IN')})`);
       }
     }
     if (metrics.upcomingFestivals.length > 0) {
       const f = metrics.upcomingFestivals[0];
-      lines.push(`\n🎉 **ಮುಂದಿನ ಹಬ್ಬ:** ${f.name} ಇನ್ನಿಷ್ಟು ${f.daysAway} ದಿನಗಳಲ್ಲಿದೆ. ${f.tip || 'ದಾಸ್ತಾನು ಮೊದಲೇ ಸಿದ್ಧವಾಗಿರಲಿ.'}`);
+      lines.push(`\nðŸŽ‰ **à²®à³à²‚à²¦à²¿à²¨ à²¹à²¬à³à²¬:** ${f.name} à²‡à²¨à³à²¨à²¿à²·à³à²Ÿà³ ${f.daysAway} à²¦à²¿à²¨à²—à²³à²²à³à²²à²¿à²¦à³†. ${f.tip || 'à²¦à²¾à²¸à³à²¤à²¾à²¨à³ à²®à³Šà²¦à²²à³‡ à²¸à²¿à²¦à³à²§à²µà²¾à²—à²¿à²°à²²à²¿.'}`);
     }
-    lines.push('\n*ಎಲ್ಲಾ ಲೆಕ್ಕಾಚಾರಗಳು ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿರುವ ಮಾರಾಟ ಮಾಹಿತಿಯಿಂದ ನೇರವಾಗಿ ಲೆಕ್ಕಹಾಕಲಾಗಿದೆ.*');
+    lines.push('\n*à²Žà²²à³à²²à²¾ à²²à³†à²•à³à²•à²¾à²šà²¾à²°à²—à²³à³ à²¨à²¿à²®à³à²® à²¸à²¾à²§à²¨à²¦à²²à³à²²à²¿à²°à³à²µ à²®à²¾à²°à²¾à²Ÿ à²®à²¾à²¹à²¿à²¤à²¿à²¯à²¿à²‚à²¦ à²¨à³‡à²°à²µà²¾à²—à²¿ à²²à³†à²•à³à²•à²¹à²¾à²•à²²à²¾à²—à²¿à²¦à³†.*');
     return lines.join('\n');
   }
 
   if (language === 'hi') {
-    const lines = [`**${store} - आज की व्यापारिक सलाह:**\n`];
+    const lines = [`**${store} - à¤†à¤œ à¤•à¥€ à¤µà¥à¤¯à¤¾à¤ªà¤¾à¤°à¤¿à¤• à¤¸à¤²à¤¾à¤¹:**\n`];
     if (metrics.lowStock.length > 0) {
-      lines.push('🚨 **तुरंत रीऑर्डर करने योग्य सामान:**');
+      lines.push('ðŸš¨ **à¤¤à¥à¤°à¤‚à¤¤ à¤°à¥€à¤‘à¤°à¥à¤¡à¤° à¤•à¤°à¤¨à¥‡ à¤¯à¥‹à¤—à¥à¤¯ à¤¸à¤¾à¤®à¤¾à¤¨:**');
       for (const item of metrics.lowStock.slice(0, 3)) {
-        lines.push(`• **${item.name}**: केवल ~${item.daysOfStockLeft} दिन का स्टॉक बचा है। आज ही **${item.recommendedReorder} यूनिट्स** का ऑर्डर दें।`);
+        lines.push(`â€¢ **${item.name}**: à¤•à¥‡à¤µà¤² ~${item.daysOfStockLeft} à¤¦à¤¿à¤¨ à¤•à¤¾ à¤¸à¥à¤Ÿà¥‰à¤• à¤¬à¤šà¤¾ à¤¹à¥ˆà¥¤ à¤†à¤œ à¤¹à¥€ **${item.recommendedReorder} à¤¯à¥‚à¤¨à¤¿à¤Ÿà¥à¤¸** à¤•à¤¾ à¤‘à¤°à¥à¤¡à¤° à¤¦à¥‡à¤‚à¥¤`);
       }
     }
     if (metrics.topSellers.length > 0) {
-      lines.push('\n⭐ **सबसे ज्यादा बिकने वाला सामान:**');
+      lines.push('\nâ­ **à¤¸à¤¬à¤¸à¥‡ à¤œà¥à¤¯à¤¾à¤¦à¤¾ à¤¬à¤¿à¤•à¤¨à¥‡ à¤µà¤¾à¤²à¤¾ à¤¸à¤¾à¤®à¤¾à¤¨:**');
       for (const item of metrics.topSellers.slice(0, 3)) {
-        lines.push(`• **${item.name}**: ${item.unitsSold} यूनिट्स बिकीं (₹${item.revenue.toLocaleString('en-IN')})`);
+        lines.push(`â€¢ **${item.name}**: ${item.unitsSold} à¤¯à¥‚à¤¨à¤¿à¤Ÿà¥à¤¸ à¤¬à¤¿à¤•à¥€à¤‚ (â‚¹${item.revenue.toLocaleString('en-IN')})`);
       }
     }
     if (metrics.upcomingFestivals.length > 0) {
       const f = metrics.upcomingFestivals[0];
-      lines.push(`\n🎉 **आगामी त्योहार:** ${f.name} आने में ${f.daysAway} दिन बाकी हैं। ${f.tip || 'सप्लाई समय पर मंगाएं।'}`);
+      lines.push(`\nðŸŽ‰ **à¤†à¤—à¤¾à¤®à¥€ à¤¤à¥à¤¯à¥‹à¤¹à¤¾à¤°:** ${f.name} à¤†à¤¨à¥‡ à¤®à¥‡à¤‚ ${f.daysAway} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤•à¥€ à¤¹à¥ˆà¤‚à¥¤ ${f.tip || 'à¤¸à¤ªà¥à¤²à¤¾à¤ˆ à¤¸à¤®à¤¯ à¤ªà¤° à¤®à¤‚à¤—à¤¾à¤à¤‚à¥¤'}`);
     }
-    lines.push('\n*सभी आंकड़े आपकी दुकान के वास्तविक रिकॉर्ड पर आधारित हैं।*');
+    lines.push('\n*à¤¸à¤­à¥€ à¤†à¤‚à¤•à¤¡à¤¼à¥‡ à¤†à¤ªà¤•à¥€ à¤¦à¥à¤•à¤¾à¤¨ à¤•à¥‡ à¤µà¤¾à¤¸à¥à¤¤à¤µà¤¿à¤• à¤°à¤¿à¤•à¥‰à¤°à¥à¤¡ à¤ªà¤° à¤†à¤§à¤¾à¤°à¤¿à¤¤ à¤¹à¥ˆà¤‚à¥¤*');
     return lines.join('\n');
   }
 
   // English fallback
   const lines = [`**${store} - Action Advice for Today:**\n`];
   if (metrics.lowStock.length > 0) {
-    lines.push('🚨 **Urgent Stock Replenishment:**');
+    lines.push('ðŸš¨ **Urgent Stock Replenishment:**');
     for (const item of metrics.lowStock.slice(0, 3)) {
-      lines.push(`• **${item.name}**: ~${item.daysOfStockLeft} days cover left (Lead time: ${item.supplierLeadDays}d). Reorder **${item.recommendedReorder} units** today.`);
+      lines.push(`â€¢ **${item.name}**: ~${item.daysOfStockLeft} days cover left (Lead time: ${item.supplierLeadDays}d). Reorder **${item.recommendedReorder} units** today.`);
     }
   }
   if (metrics.topSellers.length > 0) {
-    lines.push('\n⭐ **Top Selling Products:**');
+    lines.push('\nâ­ **Top Selling Products:**');
     for (const item of metrics.topSellers.slice(0, 3)) {
-      lines.push(`• **${item.name}**: ${item.unitsSold} units sold (₹${item.revenue.toLocaleString('en-IN')})`);
+      lines.push(`â€¢ **${item.name}**: ${item.unitsSold} units sold (â‚¹${item.revenue.toLocaleString('en-IN')})`);
     }
   }
   if (metrics.upcomingFestivals.length > 0) {
     const f = metrics.upcomingFestivals[0];
-    lines.push(`\n🎉 **Upcoming Peak/Festival:** ${f.name} in ${f.daysAway} days. ${f.tip || 'Order inventory ahead to avoid supplier rush.'}`);
+    lines.push(`\nðŸŽ‰ **Upcoming Peak/Festival:** ${f.name} in ${f.daysAway} days. ${f.tip || 'Order inventory ahead to avoid supplier rush.'}`);
   }
   lines.push('\n*Facts First: All numbers deterministically computed from your store records.*');
   return lines.join('\n');
@@ -173,7 +173,7 @@ export async function POST(req: NextRequest) {
 
     // 3. Build system instruction and contextual user prompt
     const langLabel =
-      language === 'kn' ? 'Kannada (ಕನ್ನಡ)' : language === 'hi' ? 'Hindi (हिन्दी)' : 'English';
+      language === 'kn' ? 'Kannada (à²•à²¨à³à²¨à²¡)' : language === 'hi' ? 'Hindi (à¤¹à¤¿à¤¨à¥à¤¦à¥€)' : 'English';
 
     const systemInstruction = `You are BizCopilot, an expert and practical AI sales and inventory advisor for small shop owners in India.
 CRITICAL OPERATING RULES:
@@ -185,40 +185,40 @@ CRITICAL OPERATING RULES:
 
     const userPrompt = `STORE SUMMARY FACTS:
 - Business: ${metrics.storeName || 'Shop'} (${metrics.categoryName || 'General Store'})
-${metrics.totalRevenue !== undefined ? `- Total Revenue: ₹${metrics.totalRevenue.toLocaleString('en-IN')} (${metrics.revenueChangePct !== undefined && metrics.revenueChangePct >= 0 ? '+' : ''}${metrics.revenueChangePct ?? 0}% vs previous period)` : ''}
+${metrics.totalRevenue !== undefined ? `- Total Revenue: â‚¹${metrics.totalRevenue.toLocaleString('en-IN')} (${metrics.revenueChangePct !== undefined && metrics.revenueChangePct >= 0 ? '+' : ''}${metrics.revenueChangePct ?? 0}% vs previous period)` : ''}
 
 TOP SELLING PRODUCTS:
 ${
   metrics.topSellers.length > 0
-    ? metrics.topSellers.map((s) => `• ${s.name}: ${s.unitsSold} units (₹${s.revenue.toLocaleString('en-IN')})`).join('\n')
+    ? metrics.topSellers.map((s) => `â€¢ ${s.name}: ${s.unitsSold} units (â‚¹${s.revenue.toLocaleString('en-IN')})`).join('\n')
     : 'No top seller data available.'
 }
 
 STOCKOUT RISKS & LOW STOCK (REORDER TODAY):
 ${
   metrics.lowStock.length > 0
-    ? metrics.lowStock.map((l) => `• ${l.name}: ~${l.daysOfStockLeft} days cover left (Supplier takes ${l.supplierLeadDays} days). Reorder: ${l.recommendedReorder} units.`).join('\n')
+    ? metrics.lowStock.map((l) => `â€¢ ${l.name}: ~${l.daysOfStockLeft} days cover left (Supplier takes ${l.supplierLeadDays} days). Reorder: ${l.recommendedReorder} units.`).join('\n')
     : 'All stock levels healthy.'
 }
 
 WEEKLY SALES TREND:
 ${
   metrics.weeklySalesTrend.length > 0
-    ? metrics.weeklySalesTrend.map((t) => `• ${t.date}: ₹${t.revenue.toLocaleString('en-IN')} (${t.units} units)`).join('\n')
+    ? metrics.weeklySalesTrend.map((t) => `â€¢ ${t.date}: â‚¹${t.revenue.toLocaleString('en-IN')} (${t.units} units)`).join('\n')
     : 'No weekly trend data available.'
 }
 
 UPCOMING FESTIVALS & PEAKS:
 ${
   metrics.upcomingFestivals.length > 0
-    ? metrics.upcomingFestivals.map((f) => `• ${f.name}: in ${f.daysAway} days.${f.tip ? ` Tip: ${f.tip}` : ''}`).join('\n')
+    ? metrics.upcomingFestivals.map((f) => `â€¢ ${f.name}: in ${f.daysAway} days.${f.tip ? ` Tip: ${f.tip}` : ''}`).join('\n')
     : 'No major festivals in the next 30 days.'
 }
 
 ${
   metrics.deadStock && metrics.deadStock.length > 0
     ? `DEAD STOCK (UNSOLD ITEMS):\n` +
-      metrics.deadStock.map((d) => `• ${d.name}: ${d.stockOnHand} unsold units (₹${d.lockedCost.toLocaleString('en-IN')} locked cost)`).join('\n')
+      metrics.deadStock.map((d) => `â€¢ ${d.name}: ${d.stockOnHand} unsold units (â‚¹${d.lockedCost.toLocaleString('en-IN')} locked cost)`).join('\n')
     : ''
 }
 
@@ -232,7 +232,7 @@ ${question}`;
           model: getGeminiModel(),
           systemInstruction,
           temperature: 0.2,
-          timeoutMs: 25000,
+          timeoutMs: 50000,
         });
 
         const encoder = new TextEncoder();

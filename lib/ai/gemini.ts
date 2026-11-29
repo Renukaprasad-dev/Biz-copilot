@@ -235,7 +235,7 @@ export async function generateText(
   const client = getGeminiClient();
   const initialModel = options?.model || getGeminiModel();
 
-  const timeoutMs = options?.timeoutMs || 25000;
+  const timeoutMs = options?.timeoutMs || 50000;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -252,6 +252,7 @@ export async function generateText(
           config: {
             systemInstruction: options?.systemInstruction,
             temperature: options?.temperature ?? 0.2,
+            thinkingConfig: { thinkingBudget: 0 },
             abortSignal: signal,
           },
         });
@@ -282,7 +283,7 @@ export async function generateJson<T>(
   const initialModel = options?.model || getGeminiModel();
 
   const jsonSchema = z.toJSONSchema(schema);
-  const timeoutMs = options?.timeoutMs || 25000;
+  const timeoutMs = options?.timeoutMs || 50000;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -332,7 +333,7 @@ export async function* generateTextStream(
   const client = getGeminiClient();
   const initialModel = options?.model || getGeminiModel();
 
-  const timeoutMs = options?.timeoutMs || 25000;
+  const timeoutMs = options?.timeoutMs || 50000;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -349,6 +350,7 @@ export async function* generateTextStream(
           config: {
             systemInstruction: options?.systemInstruction,
             temperature: options?.temperature ?? 0.2,
+            thinkingConfig: { thinkingBudget: 0 },
             abortSignal: signal,
           },
         });
